@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pc-agent-core:snapshot:v1",
+  "title": "PC-Agent Core snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "timestamp_utc", "cpu", "ram", "gpus", "disks", "process_count"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|\\+00:00)$"
+    },
+    "cpu": { "$ref": "#/$defs/cpuMetrics" },
+    "ram": { "$ref": "#/$defs/ramReading" },
+    "gpus": { "$ref": "#/$defs/gpuListReading" },
+    "disks": { "$ref": "#/$defs/diskMetrics" },
+    "process_count": { "$ref": "#/$defs/integerReading" }
+  },
+  "$defs": {
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source", "unit", "status", "reason"],
+      "properties": {
+        "value": true,
+        "source": { "type": "string" },
+        "unit": { "type": "string" },
+        "status": { "enum": ["available", "partial", "unavailable"] },
+        "reason": { "type": ["string", "null"] }
+      },
+      "if": { "properties": { "status": { "const": "unavailable" } } },
+      "then": {
+        "properties": {
+          "value": { "type": "null" },
+          "reason": { "type": "string" }
+        }
+      },
+      "else": {
+        "properties": { "value": { "not": { "type": "null" } } },
+        "if": { "properties": { "status": { "const": "available" } } },
+        "then": { "properties": { "reason": { "type": "null" } } },
+        "else": { "properties": { "reason": { "type": "string" } } }
+      }
+    },
+    "numberReading": {
+      "$ref": "#/$defs/reading",
+      "properties": { "value": { "type": ["number", "null"] } }
+    },
+    "integerReading": {
+      "$ref": "#/$defs/reading",
+      "properties": { "value": { "type": ["integer", "null"] } }
+    },
+    "numberListReading": {
+      "$ref": "#/$defs/reading",
+      "properties": { "value": { "type": ["array", "null"], "items": { "type": "number" } } }
+    },
+    "cpuMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_seconds", "total_percent", "per_logical_cpu_percent", "physical_cores",
+        "logical_processors", "temperature_celsius", "frequency_mhz"
+      ],
+      "properties": {
+        "window_seconds": { "$ref": "#/$defs/numberReading" },
+        "total_percent": { "$ref": "#/$defs/numberReading" },
+        "per_logical_cpu_percent": { "$ref": "#/$defs/numberListReading" },
+        "physical_cores": { "$ref": "#/$defs/integerReading" },
+        "logical_processors": { "$ref": "#/$defs/integerReading" },
+        "temperature_celsius": { "$ref": "#/$defs/numberReading" },
+        "frequency_mhz": { "$ref": "#/$defs/numberReading" }
+      }
+    },
+    "ramReading": {
+      "$ref": "#/$defs/reading",
+      "properties": { "value": { "anyOf": [{ "$ref": "#/$defs/ramUsage" }, { "type": "null" }] } }
+    },
+    "ramUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_bytes", "available_bytes", "used_bytes", "percent"],
+      "properties": {
+        "total_bytes": { "type": "integer" },
+        "available_bytes": { "type": "integer" },
+        "used_bytes": { "type": "integer" },
+        "percent": { "type": "number" }
+      }
+    },
+    "gpuListReading": {
+      "$ref": "#/$defs/reading",
+      "properties": {
+        "value": { "type": ["array", "null"], "items": { "$ref": "#/$defs/gpuMetrics" } }
+      }
+    },
+    "gpuMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index", "utilization_percent", "temperature_celsius", "power_watts", "vram_bytes", "vram_percent"
+      ],
+      "properties": {
+        "index": { "type": "integer" },
+        "utilization_percent": { "$ref": "#/$defs/integerReading" },
+        "temperature_celsius": { "$ref": "#/$defs/integerReading" },
+        "power_watts": { "$ref": "#/$defs/numberReading" },
+        "vram_bytes": { "$ref": "#/$defs/vramReading" },
+        "vram_percent": { "$ref": "#/$defs/numberReading" }
+      }
+    },
+    "vramReading": {
+      "$ref": "#/$defs/reading",
+      "properties": { "value": { "anyOf": [{ "$ref": "#/$defs/vramBytes" }, { "type": "null" }] } }
+    },
+    "vramBytes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_bytes", "used_bytes", "free_bytes"],
+      "properties": {
+        "total_bytes": { "type": "integer" },
+        "used_bytes": { "type": "integer" },
+        "free_bytes": { "type": "integer" }
+      }
+    },
+    "diskMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["volumes", "temperature_celsius"],
+      "properties": {
+        "volumes": { "$ref": "#/$defs/volumeListReading" },
+        "temperature_celsius": { "$ref": "#/$defs/numberReading" }
+      }
+    },
+    "volumeListReading": {
+      "$ref": "#/$defs/reading",
+      "properties": {
+        "value": { "type": ["array", "null"], "items": { "$ref": "#/$defs/volumeMetrics" } }
+      }
+    },
+    "volumeMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["volume_id", "usage"],
+      "properties": {
+        "volume_id": { "type": "string", "pattern": "^volume-[1-9][0-9]*$" },
+        "usage": { "$ref": "#/$defs/diskUsageReading" }
+      }
+    },
+    "diskUsageReading": {
+      "$ref": "#/$defs/reading",
+      "properties": { "value": { "anyOf": [{ "$ref": "#/$defs/diskUsage" }, { "type": "null" }] } }
+    },
+    "diskUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_bytes", "used_bytes", "free_bytes", "percent"],
+      "properties": {
+        "total_bytes": { "type": "integer" },
+        "used_bytes": { "type": "integer" },
+        "free_bytes": { "type": "integer" },
+        "percent": { "type": "number" }
+      }
+    }
+  }
+}

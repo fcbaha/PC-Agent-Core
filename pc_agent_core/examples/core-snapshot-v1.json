@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2000-01-01T00:00:00.000+00:00",
+  "cpu": {
+    "window_seconds": {
+      "value": 0.25,
+      "source": "time.monotonic",
+      "unit": "seconds",
+      "status": "available",
+      "reason": null
+    },
+    "total_percent": {
+      "value": 10.0,
+      "source": "mean of psutil per-CPU samples",
+      "unit": "percent",
+      "status": "available",
+      "reason": null
+    },
+    "per_logical_cpu_percent": {
+      "value": [0.0, 25.0, 10.0, 5.0],
+      "source": "psutil.cpu_percent",
+      "unit": "percent",
+      "status": "available",
+      "reason": null
+    },
+    "physical_cores": {
+      "value": 2,
+      "source": "psutil.cpu_count",
+      "unit": "cores",
+      "status": "available",
+      "reason": null
+    },
+    "logical_processors": {
+      "value": 4,
+      "source": "psutil.cpu_count",
+      "unit": "logical_processors",
+      "status": "available",
+      "reason": null
+    },
+    "temperature_celsius": {
+      "value": null,
+      "source": "Windows",
+      "unit": "celsius",
+      "status": "unavailable",
+      "reason": "no_verified_source"
+    },
+    "frequency_mhz": {
+      "value": null,
+      "source": "Windows",
+      "unit": "megahertz",
+      "status": "unavailable",
+      "reason": "no_verified_source"
+    }
+  },
+  "ram": {
+    "value": {
+      "total_bytes": 8589934592,
+      "available_bytes": 6442450944,
+      "used_bytes": 2147483648,
+      "percent": 25.0
+    },
+    "source": "psutil.virtual_memory",
+    "unit": "bytes, percent",
+    "status": "available",
+    "reason": null
+  },
+  "gpus": {
+    "value": [
+      {
+        "index": 0,
+        "utilization_percent": {
+          "value": 0,
+          "source": "NVML.nvmlDeviceGetUtilizationRates.gpu",
+          "unit": "percent",
+          "status": "available",
+          "reason": null
+        },
+        "temperature_celsius": {
+          "value": null,
+          "source": "NVML.nvmlDeviceGetTemperature",
+          "unit": "celsius",
+          "status": "unavailable",
+          "reason": "not_supported"
+        },
+        "power_watts": {
+          "value": 32.0,
+          "source": "NVML.nvmlDeviceGetPowerUsage",
+          "unit": "watts",
+          "status": "available",
+          "reason": null
+        },
+        "vram_bytes": {
+          "value": {
+            "total_bytes": 4294967296,
+            "used_bytes": 1073741824,
+            "free_bytes": 3221225472
+          },
+          "source": "NVML.nvmlDeviceGetMemoryInfo_v2",
+          "unit": "bytes",
+          "status": "available",
+          "reason": null
+        },
+        "vram_percent": {
+          "value": 25.0,
+          "source": "NVML.nvmlDeviceGetMemoryInfo_v2 (used / total)",
+          "unit": "percent",
+          "status": "available",
+          "reason": null
+        }
+      }
+    ],
+    "source": "NVML",
+    "unit": "devices",
+    "status": "available",
+    "reason": null
+  },
+  "disks": {
+    "volumes": {
+      "value": [
+        {
+          "volume_id": "volume-1",
+          "usage": {
+            "value": {
+              "total_bytes": 17179869184,
+              "used_bytes": 4294967296,
+              "free_bytes": 12884901888,
+              "percent": 25.0
+            },
+            "source": "psutil.disk_usage",
+            "unit": "bytes, percent",
+            "status": "available",
+            "reason": null
+          }
+        },
+        {
+          "volume_id": "volume-2",
+          "usage": {
+            "value": null,
+            "source": "psutil.disk_usage",
+            "unit": "bytes, percent",
+            "status": "unavailable",
+            "reason": "volume_usage_unavailable"
+          }
+        }
+      ],
+      "source": "psutil.disk_partitions and Windows GetDriveTypeW for folder mounts",
+      "unit": "volumes",
+      "status": "partial",
+      "reason": "some_volumes_unavailable"
+    },
+    "temperature_celsius": {
+      "value": null,
+      "source": "Windows",
+      "unit": "celsius",
+      "status": "unavailable",
+      "reason": "no_verified_source"
+    }
+  },
+  "process_count": {
+    "value": 42,
+    "source": "psutil.pids",
+    "unit": "processes",
+    "status": "available",
+    "reason": null
+  }
+}
